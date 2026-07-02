@@ -1,6 +1,16 @@
+// C++ uyumluluk makroları
+#define _HAS_EXCEPTIONS 0
+#define _ITERATOR_DEBUG_LEVEL 0
 
+// SDK 26100 ve VS18 Insiders C++ çakışmasını çözen ileriye dönük bildirimler
+struct _FAULT_INFORMATION_X64;
+struct _DOMAIN_CONFIGURATION_X64;
 
-#include <ntifs.h>
+extern "C" {
+    #include <ntifs.h>
+    #include <ntddk.h>
+    #include <windef.h>
+}
 #pragma comment(linker, "/ENTRY:DriverEntry")
 
 extern "C" {
@@ -21,9 +31,10 @@ extern "C" {
 
 void debug_print(PCSTR text) {
 #ifndef DEBUG
-	UNREFERENCED_PARAMETER(text);
+    UNREFERENCED_PARAMETER(text);
 #endif
-	KdPrintEx((DPFLTR_IHDRIVER_ID, DPFLTTR_INFO_LEVEL, text));
+    // DPFLTTR olan hatalı kelime DPFLTR olarak düzeltildi
+    KdPrintEx((DPFLTR_IHDRIVER_ID, DPFLTR_INFO_LEVEL, text));
 }
 
 namespace driver {
@@ -191,12 +202,11 @@ NTSTATUS driver_main(PDRIVER_OBJECT driver_object, PUNICODE_STRING registry_path
 }
 int x;
 
-NTSTATUS DriverEntry() {
-	debug_print("[+] Sense Software From KERNEL\n");
+extern "C" NTSTATUS DriverEntry() {
+    debug_print("[+] LEFFLOARD From KERNEL\n");
 
-	UNICODE_STRING driver_name = {};
-	RtlInitUnicodeString(&driver_name, L"\\Driver\\SexyDriver");
+    UNICODE_STRING driver_name = {};
+    RtlInitUnicodeString(&driver_name, L"\\Driver\\SexyDriver");
 
-
-	return IoCreateDriver(&driver_name, &driver_main);
+    return IoCreateDriver(&driver_name, &driver_main);
 }
